@@ -1,0 +1,40 @@
+name: Verify Reflexionis
+on:
+  push:
+    branches: [unitatis/genesis-v0.1]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  lean:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+        working-directory: artifacts/relationis/reflexionis/ci
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Lean
+        run: |
+          set -euo pipefail
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Compile
+        run: |
+          set -euo pipefail
+          lean --version
+          lake update
+          lake exe cache get
+          mkdir -p build
+          for module in v0.1/Reflexionis v0.2/Producti v0.3/PunctiFixi v0.4/Vandermonde v0.5/Compositionis v0.6/CompositionisSoundness; do
+            name="${module##*/}"
+            cp "../$module.lean" "build/$name.lean"
+            lake env bash -c 'export LEAN_PATH="$PWD/build:$LEAN_PATH"; lean -DwarningAsError=true -o "build/$1.olean" "build/$1.lean"' _ "$name" 2>&1 | tee "build/$name.log"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reflexionis-logs
+          path: artifacts/relationis/reflexionis/ci/build/*.log
