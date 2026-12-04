@@ -1,5 +1,8 @@
 # Lex Extremalis · Certificator Participationis — LE.1
 
+> **Lex Asymptotica Universalis:** [demostración general y verificación](README-Universalis.md). Ejecutar `python universal_law.py` desde este directorio, o `python universal_law.py --numeric` con mpmath 1.3.0 instalado.
+
+
 Companion to Principia Unitatis QCAL ∞³. Complete graph K7, unit weights, horizontal U(1) phase representative. See `Proof.md` for the sharp theorem, equality classification and the analytic finite-radius certificate. Neither the finite model nor the auxiliary Lean lemmas establish a universal physical frequency or solve a Millennium problem.
 
 ## Reproduction

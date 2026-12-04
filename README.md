@@ -1,5 +1,33 @@
 # Análisis de Componente en 141.7 Hz - Ondas Gravitacionales
 
+## QCAL ∞³ — Lex Asymptotica Universalis
+
+**Verificación reproducible desde primeros principios.** Para el laplaciano magnético no normalizado de cualquier grafo finito, simple, conexo y ponderado, con pesos positivos y dirección horizontal no nula `B W phi = 0`, la ley de fidelidad del estado fundamental es:
+
+$$\lim_{E\to0^+}\frac{1-\Psi_P(E)}{E^2}=n\|L_0^+p\|_2^2.$$
+
+En grafos completos de pesos unitarios se reduce a `(n - N_eff)/(n² N_eff)`. En K7 el máximo asintótico agudo es `8/245`, el mínimo de participación efectiva es `35/13` y existen 42 direcciones extremales con signo. Para fases horizontales de norma hasta 0.18, el certificado uniforme K7 garantiza `Psi_P >= 0.999999`.
+
+**Comprobación en una sola orden**, desde la raíz de la rama `unitatis/genesis-v0.1`:
+
+```bash
+python qcal/unitatis/lex_extremalis/universal_law.py
+```
+
+Solo biblioteca estándar de Python. La comprobación exacta abarca 55 casos de ciclos, 42 extremizadores y certificados racionales. Para contrastar además el límite con 24 diagonalizaciones a 70 cifras decimales:
+
+```bash
+python -m pip install mpmath==1.3.0
+python qcal/unitatis/lex_extremalis/universal_law.py --numeric
+```
+
+[Demostración general](qcal/unitatis/lex_extremalis/Lex_Universalis.md) · [Prueba del máximo K7](qcal/unitatis/lex_extremalis/Lex_Extremalis_clean.md) · [Laboratorio y comandos](qcal/unitatis/lex_extremalis/README-Universalis.md) · [Resultados reproducibles](qcal/unitatis/lex_extremalis/universal_results.json) · [Certificador interactivo](qcal/unitatis/lex_extremalis/Certificator_Participationis.html).
+
+El teorema es universal en la clase matemática especificada; no constituye una ley física universal ni una derivación de 141.700100 Hz. La fidelidad se define en el marco horizontal fijo. El máximo `8/245` es asintótico; la garantía finita usa una desigualdad distinta. Las pruebas exactas y numéricas no sustituyen la demostración analítica ni certifican una compilación Lean.
+
+---
+
+
 > **🌌 VERIFICACIÓN EMPÍRICA CONFIRMADA**: [CERTIFICADO AT2020afhd](AT2020AFHD_VERIFICATION_CERTIFICATE.md) — **Wang et al. (Science Advances 2025)** confirman independientemente la teoría QCAL ∞³. Precisión: **99.78%** | Error: **0.22%** | Octavas: **27.838** ✅
 
 > **📢 DECLARACIÓN OFICIAL DE DESCUBRIMIENTO**: Ver [DECLARACIÓN OFICIAL DE DESCUBRIMIENTO EMPÍRICO](DECLARACION_OFICIAL_DESCUBRIMIENTO_EMPIRICO_141HZ.md) — Rasgo espectral universal a 141.7 Hz en 11/11 eventos GWTC-1 con significancia >10σ (p < 10⁻²⁵)

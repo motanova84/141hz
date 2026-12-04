@@ -1,0 +1,14 @@
+test_LE1_rational_checks (__main__.ExactTests.test_LE1_rational_checks) ... ok
+test_all_42_extremizers (__main__.ExactTests.test_all_42_extremizers) ... ok
+test_complete_cycles (__main__.ExactTests.test_complete_cycles) ... ok
+test_finite_certificate (__main__.ExactTests.test_finite_certificate) ... ok
+test_graph_dependence (__main__.ExactTests.test_graph_dependence) ... ok
+test_invalid (__main__.ExactTests.test_invalid) ... ok
+test_phase_scaling (__main__.ExactTests.test_phase_scaling) ... ok
+test_weight_scaling (__main__.ExactTests.test_weight_scaling) ... ok
+test_weighted_horizontal (__main__.ExactTests.test_weighted_horizontal) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.110s
+
+OK
