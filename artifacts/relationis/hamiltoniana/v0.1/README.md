@@ -1,0 +1,4 @@
+# QCAL REPRODUCIBLE — Hamiltoniana v0.1
+Principia Geometriae Relationis · Liber Novus VIII · 2026-12-04
+
+Original Python and JSON preserved. Python 3.13.5; install requirements in an isolated environment, then run `python verify.py` and `sha256sum -c SHA256SUMS`. The negative control reverses the commutator sign; energy drift is expected. The correct force uses D' + [A,D]. The cusp at nu=0.5 is treated piecewise with derivative set to zero at the isolated crossing. Numerical evidence, not interval certification or a Landau–Zener theorem. No physical frequency is inferred. QCAL reference f0=141.7001 Hz; coherence target 0.999999, not measured here. Results use dimensionless model units. Verification tolerances are chosen for regression, not rigorous error bounds. The original script uses m=1.
