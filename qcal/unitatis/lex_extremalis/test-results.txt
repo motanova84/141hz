@@ -1,0 +1,12 @@
+test_cycles (test_extremalis.TestExtremalis.test_cycles) ... ok
+test_exact_constants (test_extremalis.TestExtremalis.test_exact_constants) ... ok
+test_extremizer (test_extremalis.TestExtremalis.test_extremizer) ... ok
+test_invalid (test_extremalis.TestExtremalis.test_invalid) ... ok
+test_monotonic (test_extremalis.TestExtremalis.test_monotonic) ... ok
+test_radius (test_extremalis.TestExtremalis.test_radius) ... ok
+test_scaling (test_extremalis.TestExtremalis.test_scaling) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.003s
+
+OK
