@@ -74,8 +74,35 @@ exactas y eliminaciones $LDL^T$. Devuelve siete intervalos disjuntos cuando
 los conteos consecutivos prueban la presencia de un nodo en cada uno. Se abstiene
 si la comprobación no concluye, incluso cuando encuentra un pivote nulo.
 La garantía se aplica bajo el modelo espectral y la cota de error declarados.
-El módulo certifica nodos. Las cotas para amplitudes, el diseño de fuentes
-para modos poco visibles y la formalización en Lean quedan pendientes.
+
+## Certificado de los pesos
+
+Dados los intervalos espectrales disjuntos $I_j$, se acotan de nuevo sus
+extremos con los conteos de inercia. Sean $c_j$ sus puntos medios y sea
+$p_i(t)=\prod_{j\ne i}(t-c_j)/(c_i-c_j)=\sum_{k=0}^6 b_{ik}t^k$ el
+polinomio cardinal correspondiente. Entonces $p_i(c_j)=\delta_{ij}$ y
+
+$
+\widehat s_i=\sum_{k=0}^6 b_{ik}\widehat y_k,\qquad
+\left|\widehat s_i-\sum_j a_jp_i(z_j)\right|\le d_i,\qquad
+d_i=\delta\sum_{k=0}^6|b_{ik}|.
+$
+
+La evaluación intervalar de la forma factorizada de $p_i$ da cotas
+$e_i^-\le 0\le e_i^+$ para toda diferencia
+$p_i(z)-\delta_{ij}$ con $z\in I_j$, uniformes en $j$. Por positividad de
+los pesos y $\sum_j a_j=y_0\le M=\widehat y_0+\delta$, se obtiene
+
+$
+a_i\in
+[\widehat s_i-d_i-Me_i^+,\ \widehat s_i+d_i-Me_i^-]\cap[0,M].
+$
+
+La función **certify_modes** devuelve cada intervalo de nodo junto a su
+intervalo de peso. Todas las cotas sobre pesos se calculan con fracciones
+exactas. Un extremo inferior igual a cero deja pendiente una cota positiva
+cuantitativa para ese peso. El diseño de fuentes para modos poco visibles
+y la formalización en Lean quedan pendientes.
 
 ## Reproducción
 
@@ -87,9 +114,11 @@ python qcal/unitatis/prony_certificate.py
 
 Verificado con NumPy 2.3.5 y SciPy 1.17.0. El ejemplo usa nodos $j/7$ y
 pesos unitarios, con ruido alternante racional de módulo $10^{-13}$.
-En el ensayo exacto se certifican siete nodos con ancho máximo $2.0\times
-10^{-6}$. En el ensayo con ruido se certifican siete con ancho máximo
-$0.00627197$. También se verifica la abstención con una cota amplia y con
+En el ensayo exacto, el ancho máximo es $4.88281\times10^{-10}$ para los
+nodos y $1.79443\times10^{-7}$ para los pesos. Con el ruido indicado, los
+anchos máximos son $0.00104890$ y $0.188442$, respectivamente. Ambos
+ensayos aíslan los siete nodos y dan extremos inferiores positivos para
+los siete pesos. También se verifica la abstención con una cota amplia y con
 la traza $1+6(1/2)^k$, que representa $K_7$ plano con los pesos
 de la traza y el paso $\Delta=\log(2)/7$.
 
