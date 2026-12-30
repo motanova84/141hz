@@ -13,6 +13,15 @@ This file is not part of the Lake build.
 /-- Raíz cuadrada de 2 (modulación cuántica) -/
 noncomputable def √2 : ℝ := sqrt 2
 
+-- formalization/lean/F0Derivation.lean lines 82-83
+theorem phi_cubed_approx : abs (φ_cubed - 4.236067977) < 0.000001 := by
+  sorry  -- Verificación numérica
+
+-- formalization/lean/F0Derivation.lean lines 88-90
+theorem intermediate_product_approx : 
+  abs (intermediate_product - 6.185396) < 0.001 := by
+  sorry  -- Verificación numérica
+
 -- formalization/lean/F0Derivation.lean lines 91-92
 theorem k_value_approx : abs (k - 16.19521) < 0.001 := by
   sorry  -- Cálculo numérico
