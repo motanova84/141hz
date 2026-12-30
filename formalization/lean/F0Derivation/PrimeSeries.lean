@@ -1,8 +1,11 @@
 import Mathlib.Data.Complex.Basic
 import Mathlib.Data.Complex.Exponential
 import Mathlib.Data.Nat.Prime
+import Mathlib.Data.Nat.Nth
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import F0Derivation.Constants
+
+open scoped BigOperators
 
 /-!
 # Prime Number Series for f₀ Derivation
@@ -35,7 +38,7 @@ namespace F0Derivation
 open Complex Real Nat
 
 /-- The n-th prime number (from mathlib) -/
-def nth_prime (n : ℕ) : ℕ := Nat.Prime.nth n
+noncomputable def nth_prime (n : ℕ) : ℕ := Nat.nth Nat.Prime n
 
 /-- Phase θ_n = 2π·log(p_n)/φ for the n-th prime -/
 noncomputable def prime_phase (n : ℕ) : ℝ :=
@@ -77,11 +80,13 @@ axiom asymptotic_behavior :
 /-- Each term has magnitude 1 -/
 theorem prime_series_term_abs (n : ℕ) :
   Complex.abs (prime_series_term n) = 1 := by
-  sorry -- Follows from |e^(iθ)| = 1
+  unfold prime_series_term
+  rw [mul_comm, Complex.abs_exp_ofReal_mul_I]
 
 /-- The series represents a random walk in the complex plane -/
 theorem random_walk_property (N : ℕ) :
   prime_series_partial (N + 1) = prime_series_partial N + prime_series_term (N + 1) := by
-  sorry -- Follows from definition of partial sum
+  unfold prime_series_partial
+  rw [Finset.sum_range_succ]
 
 end F0Derivation
