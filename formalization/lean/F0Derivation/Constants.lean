@@ -1,9 +1,12 @@
 import Mathlib.Data.Real.Basic
+import Mathlib.Data.Real.Sqrt
+import Mathlib.Data.Real.Irrational
 import Mathlib.Data.Complex.Basic
 import Mathlib.Data.Complex.Exponential
 import Mathlib.Data.Nat.Prime
 import Mathlib.NumberTheory.Primorial
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 
 /-!
 # Fundamental Constants for f₀ Derivation
@@ -45,7 +48,8 @@ theorem φ_squared : φ^2 = φ + 1 := by
   -- φ + 1 = (1 + √5) / 2 + 1 = (1 + √5 + 2) / 2 = (3 + √5) / 2
   -- Therefore φ² = φ + 1
   ring_nf
-  sorry -- Complete algebraic manipulation needed
+  rw [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 5)]
+  ring
 
 /-- The base frequency from theta function: f_θ = 1/(2π) -/
 noncomputable def f_theta : ℝ := 1 / (2 * Real.pi)

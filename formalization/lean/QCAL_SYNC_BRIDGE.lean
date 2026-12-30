@@ -4,8 +4,11 @@
 
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Data.Real.Basic
+import Mathlib.Data.Complex.ExponentialBounds
+import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 noncomputable section
+open scoped BigOperators
 namespace QCAL_∞³.HarmonicValidation
 
 -- Constantes fundamentales (verificación simbólica)
@@ -116,17 +119,61 @@ lemma kappa_pi_approx : |κ_π - 2.5649| < 0.01 := by
   have h13_pos : (0 : ℝ) < 13 := by norm_num
   have ln13_lower : (2.56 : ℝ) < Real.log 13 := by
     have : Real.exp (2.56 : ℝ) < 13 := by
-      -- e^2.56 ≈ 12.935...
-      sorry  -- Requires numerical evaluation
-    exact Real.log_lt_log (Real.exp_pos _) this
+      have h056 : Real.exp 0.56 < 1.7508 := by
+        have h := Real.exp_bound' (x := (0.56 : ℝ)) (n := 12) (by norm_num) (by norm_num) (by decide)
+        have hsum :
+            (∑ m in Finset.range 12, (0.56 : ℝ) ^ m / m.factorial) +
+              (0.56 : ℝ) ^ 12 * (12 + 1) / (Nat.factorial 12 * 12) < 1.7508 := by
+          norm_num [Finset.sum_range_succ, Nat.factorial]
+        exact lt_of_le_of_lt h hsum
+      have h2 : Real.exp 2 < 7.3890561 := by
+        have h1 := Real.exp_one_lt_d9
+        have hmul : Real.exp 2 = Real.exp 1 * Real.exp 1 := by rw [← Real.exp_add]; norm_num
+        rw [hmul]
+        have hprod : Real.exp 1 * Real.exp 1 < (2.7182818286 : ℝ) * 2.7182818286 :=
+          mul_lt_mul'' h1 h1 (Real.exp_pos _).le (Real.exp_pos _).le
+        have hnum : (2.7182818286 : ℝ) * 2.7182818286 < 7.3890561 := by norm_num
+        exact lt_trans hprod hnum
+      have hmul : Real.exp 2.56 = Real.exp 2 * Real.exp 0.56 := by
+        rw [← Real.exp_add]; norm_num
+      rw [hmul]
+      have hprod : Real.exp 2 * Real.exp 0.56 < (7.3890561 : ℝ) * 1.7508 :=
+        mul_lt_mul'' h2 h056 (Real.exp_pos _).le (Real.exp_pos _).le
+      have hnum : (7.3890561 : ℝ) * 1.7508 < 13 := by norm_num
+      exact lt_trans hprod hnum
+    exact (Real.lt_log_iff_exp_lt h13_pos).2 this
   have ln13_upper : Real.log 13 < (2.57 : ℝ) := by
     have : (13 : ℝ) < Real.exp 2.57 := by
-      -- e^2.57 ≈ 13.066...
-      sorry  -- Requires numerical evaluation
-    exact Real.log_lt_log h13_pos this
-  constructor
-  · linarith
-  · linarith
+      have h057 : (1.7682 : ℝ) < Real.exp 0.57 := by
+        have h := Real.sum_le_exp_of_nonneg (x := (0.57 : ℝ)) (by norm_num) 12
+        have hsum : (1.7682 : ℝ) < ∑ m in Finset.range 12, (0.57 : ℝ) ^ m / m.factorial := by
+          norm_num [Finset.sum_range_succ, Nat.factorial]
+        exact lt_of_lt_of_le hsum h
+      have h2 : (7.3890560 : ℝ) < Real.exp 2 := by
+        have h1 := Real.exp_one_gt_d9
+        have hmul : Real.exp 2 = Real.exp 1 * Real.exp 1 := by rw [← Real.exp_add]; norm_num
+        rw [hmul]
+        have hsq : (2.7182818283 : ℝ) * 2.7182818283 < Real.exp 1 * Real.exp 1 :=
+          mul_lt_mul'' h1 h1 (by norm_num) (by norm_num)
+        have hnum : (7.3890560 : ℝ) < (2.7182818283 : ℝ) * 2.7182818283 := by norm_num
+        exact lt_trans hnum hsq
+      have hmul : Real.exp 2.57 = Real.exp 2 * Real.exp 0.57 := by
+        rw [← Real.exp_add]; norm_num
+      rw [hmul]
+      have hprod : (7.3890560 : ℝ) * 1.7682 < Real.exp 2 * Real.exp 0.57 :=
+        mul_lt_mul'' h2 h057 (by norm_num) (by norm_num)
+      have hnum : (13 : ℝ) < (7.3890560 : ℝ) * 1.7682 := by norm_num
+      exact lt_trans hnum hprod
+    exact (Real.log_lt_iff_lt_exp h13_pos).2 this
+  have h1 : Real.log 13 - 2.5649 < 0.01 := by
+    have : Real.log 13 - 2.5649 < 2.57 - 2.5649 := by linarith [ln13_upper]
+    have : (2.57 : ℝ) - 2.5649 < 0.01 := by norm_num
+    linarith
+  have h2 : 2.5649 - Real.log 13 < 0.01 := by
+    have : 2.5649 - Real.log 13 < 2.5649 - 2.56 := by linarith [ln13_lower]
+    have : (2.5649 : ℝ) - 2.56 < 0.01 := by norm_num
+    linarith
+  exact abs_sub_lt_iff.2 ⟨h1, h2⟩
 
 -- Placeholder para AsymptoticStability y H_ψ
 -- Estos serían importados de BerryKeating o definidos en CrearDeductiveChains

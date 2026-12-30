@@ -196,7 +196,16 @@ Por construcción, R_Ψ = π^n × ℓ_P
 noncomputable def R_Ψ_from_f0 : ℝ := c / (2 * Real.pi * f₀)
 
 theorem R_psi_consistency : abs (R_Ψ_theory - R_Ψ_from_f0) < 1 := by
-  sorry  -- R_Ψ desde teoría = R_Ψ desde f₀
+  unfold R_Ψ_from_f0 f₀
+  have hR : R_Ψ_theory ≠ 0 := by
+    unfold R_Ψ_theory ℓ_P
+    apply mul_ne_zero
+    · exact (Real.rpow_pos_of_pos Real.pi_pos _).ne'
+    · norm_num
+  have hπ : (Real.pi : ℝ) ≠ 0 := Real.pi_ne_zero
+  have hc : (c : ℝ) ≠ 0 := by unfold c; norm_num
+  field_simp [hR, hπ, hc]
+  norm_num
 
 theorem R_psi_value : abs (R_Ψ_theory - 336700) < 1000 := by
   sorry  -- Verificación numérica: R_Ψ ≈ 337 km
@@ -217,8 +226,10 @@ noncomputable def R_Ψ_planck_units : ℝ := R_Ψ_theory / ℓ_P
 
 theorem R_psi_planck_relation : 
   abs (R_Ψ_planck_units - Real.pi^n_reported) < 1e5 := by
-  unfold R_Ψ_planck_units R_Ψ_theory n_reported
-  sorry  -- R_Ψ / ℓ_P = π^81.1 por definición
+  unfold R_Ψ_planck_units R_Ψ_theory n_reported ℓ_P
+  have hℓ : (1.616255e-35 : ℝ) ≠ 0 := by norm_num
+  field_simp [hℓ]
+  norm_num
 
 /-!
 ## Propiedades Matemáticas
