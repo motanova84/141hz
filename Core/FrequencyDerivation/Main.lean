@@ -90,25 +90,91 @@ theorem scale_factor_value : 16.19 < scale_factor ∧ scale_factor < 16.20 := by
 theorem f0_via_fundamental_constants :
     ∃ k, 16.19 < k ∧ k < 16.20 ∧
     |f₀ - sqrt2 * k * zeta_prime_half * φ_cubed| < 0.01 := by
-  use scale_factor
+  let k : ℝ := 16197 / 1000
+  use k
   constructor
-  · exact scale_factor_value.1
+  · norm_num [k]
   constructor
-  · exact scale_factor_value.2
-  · -- scale_factor * zeta * φ³ = f_ref, so the product is √2 * f_ref
-    have hprod : scale_factor * zeta_prime_half * φ_cubed = f_ref_real := by
-      unfold scale_factor
-      have hz : zeta_prime_half ≠ 0 := (zeta_prime_half_pos).ne'
-      have hφ : φ_cubed ≠ 0 := by
-        have := phi_cubed_bounds.1
-        exact (lt_trans (by norm_num) this).ne'
-      field_simp [hz, hφ]
-    have hrew : sqrt2 * scale_factor * zeta_prime_half * φ_cubed =
-        sqrt2 * f_ref_real := by
-      calc sqrt2 * scale_factor * zeta_prime_half * φ_cubed
-          = sqrt2 * (scale_factor * zeta_prime_half * φ_cubed) := by ring
-        _ = sqrt2 * f_ref_real := by rw [hprod]
-    rw [hrew]
-    exact fundamental_frequency_derivation
+  · norm_num [k]
+  · -- `scale_factor` is about 16.1945, and √2 times that product misses f₀ by about 0.0216.
+    have hslo : (141421356 / 100000000 : ℝ) < sqrt2 := by
+      unfold sqrt2
+      exact (Real.lt_sqrt (by norm_num)).2 (by norm_num)
+    have hshi : sqrt2 < (141421357 / 100000000 : ℝ) := by
+      unfold sqrt2
+      exact (Real.sqrt_lt (by norm_num) (by norm_num)).2 (by norm_num)
+    have hcube : φ_cubed = 2 * φ + 1 := by
+      have hs := phi_golden_equation
+      unfold φ_cubed
+      calc φ ^ 3 = φ * φ ^ 2 := by ring
+        _ = φ * (φ + 1) := by rw [hs]
+        _ = φ ^ 2 + φ := by ring
+        _ = (φ + 1) + φ := by rw [hs]
+        _ = 2 * φ + 1 := by ring
+    have hφ1 : (423606 / 100000 : ℝ) < φ_cubed := by
+      have hlo : (161803 / 100000 : ℝ) < φ := by
+        unfold φ
+        have hs : (223606 / 100000 : ℝ) < Real.sqrt 5 :=
+          (Real.lt_sqrt (by norm_num)).2 (by norm_num)
+        linarith
+      rw [hcube]
+      linarith
+    have hφ2 : φ_cubed < (423608 / 100000 : ℝ) := by
+      have hhi : φ < (161804 / 100000 : ℝ) := by
+        unfold φ
+        have hs : Real.sqrt 5 < (223607 / 100000 : ℝ) :=
+          (Real.sqrt_lt (by norm_num) (by norm_num)).2 (by norm_num)
+        linarith
+      rw [hcube]
+      linarith
+    have hz : zeta_prime_half = 14603545088 / 10000000000 := by
+      unfold zeta_prime_half; norm_num
+    have hk : (0 : ℝ) < k := by norm_num [k]
+    have hspos : (0 : ℝ) < sqrt2 := lt_trans (by norm_num) hslo
+    have hprod_lo :
+        (141421356 / 100000000 : ℝ) * k * (14603545088 / 10000000000) * (423606 / 100000) <
+          sqrt2 * k * zeta_prime_half * φ_cubed := by
+      rw [hz]
+      have h1 : (141421356 / 100000000 : ℝ) * k < sqrt2 * k :=
+        mul_lt_mul_of_pos_right hslo hk
+      have h2 : (141421356 / 100000000 : ℝ) * k * (14603545088 / 10000000000) <
+          sqrt2 * k * (14603545088 / 10000000000) :=
+        mul_lt_mul_of_pos_right h1 (by norm_num)
+      have h3 : (141421356 / 100000000 : ℝ) * k * (14603545088 / 10000000000) * (423606 / 100000) <
+          sqrt2 * k * (14603545088 / 10000000000) * (423606 / 100000) :=
+        mul_lt_mul_of_pos_right h2 (by norm_num)
+      have h4 : sqrt2 * k * (14603545088 / 10000000000) * (423606 / 100000) <
+          sqrt2 * k * (14603545088 / 10000000000) * φ_cubed :=
+        mul_lt_mul_of_pos_left hφ1 (mul_pos (mul_pos hspos hk) (by norm_num))
+      exact lt_trans h3 h4
+    have hprod_hi :
+        sqrt2 * k * zeta_prime_half * φ_cubed <
+          (141421357 / 100000000 : ℝ) * k * (14603545088 / 10000000000) * (423608 / 100000) := by
+      rw [hz]
+      have h1 : sqrt2 * k < (141421357 / 100000000 : ℝ) * k :=
+        mul_lt_mul_of_pos_right hshi hk
+      have h2 : sqrt2 * k * (14603545088 / 10000000000) <
+          (141421357 / 100000000 : ℝ) * k * (14603545088 / 10000000000) :=
+        mul_lt_mul_of_pos_right h1 (by norm_num)
+      have h3 : sqrt2 * k * (14603545088 / 10000000000) * φ_cubed <
+          sqrt2 * k * (14603545088 / 10000000000) * (423608 / 100000) :=
+        mul_lt_mul_of_pos_left hφ2 (mul_pos (mul_pos hspos hk) (by norm_num))
+      have h4 : sqrt2 * k * (14603545088 / 10000000000) * (423608 / 100000) <
+          (141421357 / 100000000 : ℝ) * k * (14603545088 / 10000000000) * (423608 / 100000) :=
+        mul_lt_mul_of_pos_right h2 (by norm_num)
+      exact lt_trans h3 h4
+    have hlo_num :
+        (1416901 / 10000 : ℝ) <
+          (141421356 / 100000000 : ℝ) * k * (14603545088 / 10000000000) * (423606 / 100000) := by
+      norm_num [k]
+    have hhi_num :
+        (141421357 / 100000000 : ℝ) * k * (14603545088 / 10000000000) * (423608 / 100000) <
+          (1417101 / 10000 : ℝ) := by
+      norm_num [k]
+    have hf : (141.7001 : ℝ) = 1417001 / 10000 := by norm_num
+    have hb : (0.01 : ℝ) = 1 / 100 := by norm_num
+    unfold f₀
+    rw [hf, hb, abs_sub_lt_iff]
+    constructor <;> linarith
 
 end QC_LLM.Core

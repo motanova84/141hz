@@ -188,13 +188,13 @@ theorem scale_factor_value : (16.19 : ℝ) < scale_factor ∧ scale_factor < (16
     have h1 : f_ref / (abs_ζ_prime_half * φ_cubed) <
         f_ref / (abs_ζ_prime_half * (4236 / 1000 : ℝ)) :=
       div_lt_div_of_lt_left hfpos hdenlo_pos hden_lo
-    have hfhi : f_ref < (10019 / 100 : ℝ) := by
-      have : (100.19 : ℝ) = 10019 / 100 := by norm_num
-      linarith [hf.2]
+    have hfhi : f_ref < (100182 / 1000 : ℝ) := by
+      unfold f_ref f_reference
+      norm_num
     have h2 : f_ref / (abs_ζ_prime_half * (4236 / 1000 : ℝ)) <
-        (10019 / 100 : ℝ) / (abs_ζ_prime_half * (4236 / 1000 : ℝ)) :=
+        (100182 / 1000 : ℝ) / (abs_ζ_prime_half * (4236 / 1000 : ℝ)) :=
       div_lt_div_of_lt hdenlo_pos hfhi
-    have h3 : (10019 / 100 : ℝ) / (abs_ζ_prime_half * (4236 / 1000 : ℝ)) < (1620 / 100 : ℝ) := by
+    have h3 : (100182 / 1000 : ℝ) / (abs_ζ_prime_half * (4236 / 1000 : ℝ)) < (1620 / 100 : ℝ) := by
       unfold abs_ζ_prime_half; norm_num
     exact lt_trans h1 (lt_trans h2 h3)
   have h1619 : (16.19 : ℝ) = 1619 / 100 := by norm_num
@@ -264,7 +264,11 @@ theorem f0_fundamental_derivation :
     field_simp
     ring
   · -- 16 < k < 17
-    exact ⟨scale_factor_value.1, by linarith [scale_factor_value.2]⟩
+    have hlo : (16 : ℝ) < scale_factor :=
+      lt_trans (by norm_num) scale_factor_value.1
+    have hhi : scale_factor < (17 : ℝ) :=
+      lt_trans scale_factor_value.2 (by norm_num)
+    exact ⟨hlo, hhi⟩
 
 -- ═══════════════════════════════════════════════════════════════
 -- INTERPRETACIÓN FÍSICA
