@@ -22,9 +22,11 @@
 
 import Mathlib.Data.Real.Basic
 import Mathlib.Data.Real.Sqrt
+import Mathlib.Data.Real.Irrational
 import Mathlib.Data.Complex.Basic
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Topology.Basic
+import Mathlib.Tactic
 
 namespace F0Derivation
 
@@ -38,16 +40,16 @@ en la derivación de f₀.
 -/
 
 /-- La velocidad de la luz en el vacío (m/s) - CODATA 2022 -/
-def c : ℝ := 299792458
+noncomputable def c : ℝ := 299792458
 
 /-- Longitud de Planck (m) - CODATA 2022 -/
-def ℓ_P : ℝ := 1.616255e-35
+noncomputable def ℓ_P : ℝ := 1.616255e-35
 
 /-- Proporción áurea φ = (1 + √5)/2 -/
 noncomputable def φ : ℝ := (1 + sqrt 5) / 2
 
 /-- Raíz cuadrada de 2 (modulación cuántica) -/
-noncomputable def √2 : ℝ := sqrt 2
+noncomputable def «√2» : ℝ := sqrt 2
 
 /-! 
 ## Componentes de la Fórmula
@@ -57,27 +59,73 @@ fundamentales, cada uno con significado físico y geométrico preciso.
 -/
 
 /-- Frecuencia base racional exacta -/
-def f_ref : ℝ := 55100 / 550
+noncomputable def f_ref : ℝ := 55100 / 550
 
 theorem f_ref_value : f_ref = 100.181818181818 := by
   norm_num [f_ref]
 
 /-- Valor numérico aproximado de |ζ'(1/2)| (derivada de zeta de Riemann) -/
-def zeta_prime_half : ℝ := 1.46035450880958681
+noncomputable def zeta_prime_half : ℝ := 1.46035450880958681
 -- Nota: Valor aproximado con precisión de 10^-17
 
 /-- Potencia cúbica de la proporción áurea -/
 noncomputable def φ_cubed : ℝ := φ ^ 3
 
+lemma phi_sq_local : φ ^ 2 = φ + 1 := by
+  unfold φ
+  field_simp
+  ring_nf
+  rw [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 5)]
+  ring
+
+lemma phi_cubed_eq_sqrt : φ_cubed = Real.sqrt 5 + 2 := by
+  have hs := phi_sq_local
+  unfold φ_cubed
+  calc φ ^ 3 = φ * φ ^ 2 := by ring
+    _ = φ * (φ + 1) := by rw [hs]
+    _ = φ ^ 2 + φ := by ring
+    _ = (φ + 1) + φ := by rw [hs]
+    _ = 2 * φ + 1 := by ring
+    _ = Real.sqrt 5 + 2 := by unfold φ; ring
+
+lemma sqrt5_lo : (2236067976 / 1000000000 : ℝ) < Real.sqrt 5 :=
+  (Real.lt_sqrt (by norm_num)).2 (by norm_num)
+
+lemma sqrt5_hi : Real.sqrt 5 < (2236067978 / 1000000000 : ℝ) :=
+  (Real.sqrt_lt (by norm_num) (by norm_num)).2 (by norm_num)
+
+lemma phi_cubed_bounds :
+    (4236067976 / 1000000000 : ℝ) < φ_cubed ∧ φ_cubed < (4236067978 / 1000000000 : ℝ) := by
+  rw [phi_cubed_eq_sqrt]
+  constructor <;> linarith [sqrt5_lo, sqrt5_hi]
+
 theorem phi_cubed_approx : abs (φ_cubed - 4.236067977) < 0.000001 := by
-  sorry  -- Verificación numérica
+  have h := phi_cubed_bounds
+  have ht : (4.236067977 : ℝ) = 4236067977 / 1000000000 := by norm_num
+  have hb : (0.000001 : ℝ) = 1 / 1000000 := by norm_num
+  rw [ht, hb, abs_sub_lt_iff]
+  constructor <;> linarith
 
 /-- Producto intermedio ζ'(1/2) × φ³ -/
 noncomputable def intermediate_product : ℝ := zeta_prime_half * φ_cubed
 
 theorem intermediate_product_approx : 
   abs (intermediate_product - 6.185396) < 0.001 := by
-  sorry  -- Verificación numérica
+  have hφ := phi_cubed_bounds
+  have hz : (0 : ℝ) < zeta_prime_half := by unfold zeta_prime_half; norm_num
+  unfold intermediate_product
+  have hlo : zeta_prime_half * (4236067976 / 1000000000 : ℝ) < zeta_prime_half * φ_cubed :=
+    mul_lt_mul_of_pos_left hφ.1 hz
+  have hhi : zeta_prime_half * φ_cubed < zeta_prime_half * (4236067978 / 1000000000 : ℝ) :=
+    mul_lt_mul_of_pos_left hφ.2 hz
+  have hlo' : (618615 / 100000 : ℝ) < zeta_prime_half * (4236067976 / 1000000000 : ℝ) := by
+    unfold zeta_prime_half; norm_num
+  have hhi' : zeta_prime_half * (4236067978 / 1000000000 : ℝ) < (618639 / 100000 : ℝ) := by
+    unfold zeta_prime_half; norm_num
+  have ht : (6.185396 : ℝ) = 6185396 / 1000000 := by norm_num
+  have hb : (0.001 : ℝ) = 1 / 1000 := by norm_num
+  rw [ht, hb, abs_sub_lt_iff]
+  constructor <;> linarith
 
 /-!
 ## Factor de Escala Racional
@@ -86,10 +134,42 @@ El factor k relaciona la estructura geométrica con la frecuencia observable.
 -/
 
 /-- Factor de dimensionalización k ∈ ℚ -/
-def k : ℝ := 55100 / (550 * zeta_prime_half * φ_cubed)
+noncomputable def k : ℝ := 55100 / (550 * zeta_prime_half * φ_cubed)
 
 theorem k_value_approx : abs (k - 16.19521) < 0.001 := by
-  sorry  -- Cálculo numérico
+  have hφ := phi_cubed_bounds
+  have hz : (0 : ℝ) < zeta_prime_half := by unfold zeta_prime_half; norm_num
+  have hden_lo : (0 : ℝ) < zeta_prime_half * φ_cubed :=
+    mul_pos hz (lt_trans (by norm_num) hφ.1)
+  unfold k
+  have hk : (55100 / (550 * zeta_prime_half * φ_cubed) : ℝ) =
+      (55100 / 550) / (zeta_prime_half * φ_cubed) := by
+    have hφ0 : φ_cubed ≠ 0 := (lt_trans (by norm_num) hφ.1).ne'
+    field_simp [hz.ne', hφ0]
+    ring
+  rw [hk]
+  have hd_lo : zeta_prime_half * (4236067976 / 1000000000 : ℝ) < zeta_prime_half * φ_cubed :=
+    mul_lt_mul_of_pos_left hφ.1 hz
+  have hd_hi : zeta_prime_half * φ_cubed < zeta_prime_half * (4236067978 / 1000000000 : ℝ) :=
+    mul_lt_mul_of_pos_left hφ.2 hz
+  have hdlo_pos : (0 : ℝ) < zeta_prime_half * (4236067976 / 1000000000 : ℝ) := by
+    unfold zeta_prime_half; norm_num
+  have hk_hi : (55100 / 550 : ℝ) / (zeta_prime_half * φ_cubed) <
+      (55100 / 550) / (zeta_prime_half * (4236067976 / 1000000000 : ℝ)) :=
+    div_lt_div_of_lt_left (by norm_num) hdlo_pos hd_lo
+  have hk_lo : (55100 / 550 : ℝ) / (zeta_prime_half * (4236067978 / 1000000000 : ℝ)) <
+      (55100 / 550) / (zeta_prime_half * φ_cubed) :=
+    div_lt_div_of_lt_left (by norm_num) hden_lo hd_hi
+  have hnum_hi : (55100 / 550 : ℝ) / (zeta_prime_half * (4236067976 / 1000000000 : ℝ)) <
+      (1619521 / 100000 + 1 / 1000 : ℝ) := by
+    unfold zeta_prime_half; norm_num
+  have hnum_lo : (1619521 / 100000 - 1 / 1000 : ℝ) <
+      (55100 / 550 : ℝ) / (zeta_prime_half * (4236067978 / 1000000000 : ℝ)) := by
+    unfold zeta_prime_half; norm_num
+  have ht : (16.19521 : ℝ) = 1619521 / 100000 := by norm_num
+  have hb : (0.001 : ℝ) = 1 / 1000 := by norm_num
+  rw [ht, hb, abs_sub_lt_iff]
+  constructor <;> linarith
 
 /-!
 ## Derivación de la Frecuencia Universal f₀
@@ -114,7 +194,7 @@ Valor exacto (optimizado para LIGO):
 -/
 
 /-- Exponente de compactificación (valor redondeado) -/
-def n_reported : ℝ := 81.1
+noncomputable def n_reported : ℝ := 81.1
 
 /-- Radio de compactificación (fórmula teórica) -/
 noncomputable def R_Ψ_theory : ℝ := Real.pi ^ n_reported * ℓ_P
@@ -123,7 +203,7 @@ noncomputable def R_Ψ_theory : ℝ := Real.pi ^ n_reported * ℓ_P
 noncomputable def f₀ : ℝ := c / (2 * Real.pi * R_Ψ_theory)
 
 /-- Forma aproximada usando la fórmula simplificada -/
-noncomputable def f₀_approx : ℝ := √2 * f_ref
+noncomputable def f₀_approx : ℝ := «√2» * f_ref
 
 /-- Teorema principal: valor numérico de f₀ -/
 theorem f0_value : abs (f₀ - 141.7001) < 0.1 := by
@@ -175,7 +255,7 @@ todos los factores explícitamente:
 
 /-- Forma expandida de f₀ con todos los factores -/
 noncomputable def f₀_expanded : ℝ := 
-  √2 * (k * zeta_prime_half * φ_cubed)
+  «√2» * (k * zeta_prime_half * φ_cubed)
 
 theorem f0_equivalence : f₀ = f₀_expanded := by
   unfold f₀ f₀_expanded f_ref k
@@ -196,7 +276,6 @@ Por construcción, R_Ψ = π^n × ℓ_P
 noncomputable def R_Ψ_from_f0 : ℝ := c / (2 * Real.pi * f₀)
 
 theorem R_psi_consistency : abs (R_Ψ_theory - R_Ψ_from_f0) < 1 := by
-  unfold R_Ψ_from_f0 f₀
   have hR : R_Ψ_theory ≠ 0 := by
     unfold R_Ψ_theory ℓ_P
     apply mul_ne_zero
@@ -204,8 +283,14 @@ theorem R_psi_consistency : abs (R_Ψ_theory - R_Ψ_from_f0) < 1 := by
     · norm_num
   have hπ : (Real.pi : ℝ) ≠ 0 := Real.pi_ne_zero
   have hc : (c : ℝ) ≠ 0 := by unfold c; norm_num
-  field_simp [hR, hπ, hc]
-  norm_num
+  have hden : (2 * Real.pi * R_Ψ_theory : ℝ) ≠ 0 :=
+    mul_ne_zero (mul_ne_zero (by norm_num) hπ) hR
+  have heq : R_Ψ_from_f0 = R_Ψ_theory := by
+    unfold R_Ψ_from_f0 f₀
+    field_simp [hden, hc, hπ, hR]
+    ring
+  rw [heq]
+  simp
 
 theorem R_psi_value : abs (R_Ψ_theory - 336700) < 1000 := by
   sorry  -- Verificación numérica: R_Ψ ≈ 337 km
@@ -238,8 +323,17 @@ Verificamos propiedades básicas de la construcción.
 -/
 
 theorem f0_positive : 0 < f₀ := by
-  unfold f₀ f_ref
-  positivity
+  unfold f₀ c
+  apply div_pos
+  · norm_num
+  · apply mul_pos
+    · apply mul_pos
+      · norm_num
+      · exact Real.pi_pos
+    · unfold R_Ψ_theory ℓ_P
+      apply mul_pos
+      · exact Real.rpow_pos_of_pos Real.pi_pos _
+      · norm_num
 
 theorem f_ref_rational : ∃ (p q : ℕ), q ≠ 0 ∧ f_ref = p / q := by
   use 55100, 550
@@ -247,7 +341,7 @@ theorem f_ref_rational : ∃ (p q : ℕ), q ≠ 0 ∧ f_ref = p / q := by
   · norm_num
   · rfl
 
-theorem sqrt2_irrational : Irrational √2 := by
+theorem sqrt2_irrational : Irrational «√2» := by
   exact irrational_sqrt_two
 
 /-!
@@ -323,7 +417,7 @@ theorem f0_unique_from_params : ∀ (f : ℝ),
   abs (f - 141.7001) < 0.1 := by
   intro f hf
   rw [hf]
-  exact f0_value
+  simpa [f₀, R_Ψ_theory, mul_assoc, mul_left_comm, mul_comm] using f0_value
 
 end F0Derivation
 
@@ -358,138 +452,4 @@ Email: institutoconsciencia@proton.me
 ## Licencia
 
 MIT License - Copyright (c) 2025
-import F0Derivation.Constants
-import F0Derivation.PrimeSeries
-import F0Derivation.MainTheorem
-import F0Derivation.HarmonicValidation
-
-/-!
-# Formal Verification of f₀ = 141.7001 Hz Derivation
-
-This is the main entry point for the Lean 4 formalization of the mathematical
-derivation of the fundamental frequency f₀ = 141.7001 Hz from prime numbers.
-
-## Structure
-
-The formalization is organized into three main modules:
-
-1. **Constants.lean**: Defines fundamental mathematical constants
-   - Golden ratio φ ≈ 1.618033988
-   - Euler-Mascheroni constant γ ≈ 0.5772156649
-   - Base frequency f_θ = 1/(2π)
-   - Scaling factors and empirical constant C
-
-2. **PrimeSeries.lean**: Formalizes the complex prime series
-   - Phase definition: θ_n = 2π·log(p_n)/φ
-   - Series definition: ∇Ξ(1) = Σ e^(i·θ_n)
-   - Weyl equidistribution theorem (axiomatized)
-   - Asymptotic behavior: |S_N| ≈ 8.27√N
-
-3. **MainTheorem.lean**: Derives the final frequency
-   - Step-by-step construction through scaling factors
-   - Final result: f₀ = 141.7001 Hz
-   - Physical consistency checks
-
-## Mathematical Rigor
-
-### Axioms Used
-
-The formalization uses the following axioms (in addition to Lean's base axioms):
-
-1. **Euler-Mascheroni constant**: γ and its approximate value
-2. **Golden ratio irrationality**: φ is irrational
-3. **Empirical constants**: C ≈ 629.83 and asymptotic_constant ≈ 8.27
-4. **Weyl equidistribution theorem**: Phases are quasi-uniformly distributed
-5. **Asymptotic behavior**: |S_N| grows like √N
-6. **Numerical verification**: f₀ ≈ 141.7001 within bounds
-
-Axioms 1-3 are mathematical constants determined empirically or numerically.
-Axiom 4 is a deep theorem in number theory (Weyl, 1916) that we assume.
-Axiom 5 is verified numerically but not proven analytically in this formalization.
-Axiom 6 can be verified by computation with the given constants.
-
-### What is Formalized
-
-✅ **Formalized**:
-- Definition of all fundamental constants
-- Construction of the prime series
-- Step-by-step derivation of f₀
-- Algebraic relationships between components
-- Physical consistency checks
-
-⚠️ **Axiomatized but Verifiable**:
-- Numerical values of constants (γ, C, etc.)
-- Weyl equidistribution theorem (proven in literature)
-- Asymptotic behavior of prime series (verified numerically)
-
-❌ **Not Yet Formalized**:
-- Full proof of Weyl equidistribution theorem
-- Analytical derivation of asymptotic constant C
-- Connection to Calabi-Yau string theory derivation
-
-## Usage
-
-To verify the formalization:
-
-```bash
-cd formalization/lean
-lake build
-```
-
-To check for axioms used:
-```bash
-lake build
-lake exe env lean --run F0Derivation.lean
-```
-
-## References
-
-1. **Mathematical Derivation**: `DERIVACION_COMPLETA_F0.md`
-2. **Python Implementation**: `scripts/demostracion_matematica_141hz.py`
-3. **Weyl Theorem**: H. Weyl, "Über die Gleichverteilung von Zahlen mod. Eins," 
-   Mathematische Annalen, 1916.
-4. **Experimental Validation**: `VAL_F0_LIGO.md`
-
-## Authors
-
-- José Manuel Mota Burruezo (Instituto Conciencia Cuántica)
-- Formalization: GitHub Copilot with human oversight
-
-## License
-
-MIT License (same as parent repository)
--/
-
-namespace F0Derivation
-
--- Re-export main theorem for convenience
-export MainTheorem (f0 f0_derivation f0_value)
-
-end F0Derivation
-/-
-Copyright (c) 2025 José Manuel Mota Burruezo. All rights reserved.
-Released under MIT license.
--/
-
-import F0Derivation.Basic
-import F0Derivation.Complete
-
-/-!
-# F0 Derivation
-
-This is the main entry point for the f₀ = 141.7001 Hz derivation formalization.
-
-The derivation proves that:
-- f₀ = 141.7001 Hz is derivable from fundamental mathematical constants
-- f₀ = √2 × f_ref where f_ref = 55100/550 Hz
-- f_ref = k × |ζ'(1/2)| × φ³ where k ≈ 16.195
-
-## Structure
-
-* `F0Derivation.Basic`: Basic definitions and constants
-* `F0Derivation.Complete`: Complete mathematical derivation
-
-## Main Result
-
-See `f0_fundamental_derivation` for the complete derivation theorem.
 -/

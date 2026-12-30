@@ -1,4 +1,7 @@
 /-
+Copyright (c) 2025 José Manuel Mota Burruezo. All rights reserved.
+José Manuel Mota Burruezo · QCAL · ICQ (Instituto Conciencia Cuántica)
+
   OperadorAutoadjuntoH.lean — Formalización Lean 4 del Operador Autoadjunto H
 
   Formalización en Lean 4 de los tres pilares matemáticos del sistema QCAL
@@ -50,18 +53,18 @@
 -/
 
 import Mathlib.Data.Complex.Basic
+import Mathlib.Data.Complex.Order
 import Mathlib.Data.Matrix.Basic
-import Mathlib.Data.Matrix.Defs
 import Mathlib.LinearAlgebra.Matrix.Hermitian
+import Mathlib.LinearAlgebra.Matrix.DotProduct
 import Mathlib.Analysis.InnerProductSpace.Adjoint
 import Mathlib.Analysis.SpecialFunctions.Exp
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Analysis.RCLike.Basic
-import Mathlib.Tactic.Norm_num
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic
 
 noncomputable section
+
+open scoped ComplexConjugate ComplexOrder
 
 open Complex Real Matrix BigOperators
 
@@ -343,13 +346,37 @@ formal para una eventual prueba completa.
 theorem self_adjoint_spectrum_real
     {n : Type*} [Fintype n] [DecidableEq n]
     (H : Matrix n n ℂ)
-    (_ : Matrix.IsHermitian H)
+    (hH : Matrix.IsHermitian H)
     (μ : ℂ)
-    (_ : ∃ v : n → ℂ, v ≠ 0 ∧ H.mulVec v = μ • v) :
+    (hμ : ∃ v : n → ℂ, v ≠ 0 ∧ H.mulVec v = μ • v) :
     μ.im = 0 := by
-  -- Requiere la construcción del espacio de producto interior ℂⁿ
-  -- y el teorema de eigenvalores para matrices hermíticas (Mathlib: Matrix.IsHermitian.eigenvalues).
-  sorry
+  rcases hμ with ⟨v, hv, heig⟩
+  have hs : star v ⬝ᵥ v ≠ 0 := by
+    intro h
+    exact hv ((dotProduct_star_self_eq_zero (v := v)).1 h)
+  have hleft : star v ⬝ᵥ H.mulVec v = μ * (star v ⬝ᵥ v) := by
+    rw [heig, dotProduct_smul, smul_eq_mul]
+  have hherm : star (star v ⬝ᵥ H.mulVec v) = star v ⬝ᵥ H.mulVec v := by
+    have hstar : star (H.mulVec v) = Matrix.vecMul (star v) H := by
+      rw [Matrix.star_mulVec, hH.eq]
+    calc
+      star (star v ⬝ᵥ H.mulVec v) = star (H.mulVec v) ⬝ᵥ v := by
+        rw [Matrix.star_dotProduct, star_star]
+      _ = Matrix.vecMul (star v) H ⬝ᵥ v := by rw [hstar]
+      _ = star v ⬝ᵥ H.mulVec v := by rw [Matrix.dotProduct_mulVec]
+  have hμs : star (μ * (star v ⬝ᵥ v)) = μ * (star v ⬝ᵥ v) := by
+    rw [← hleft, hherm]
+  have hsstar : star (star v ⬝ᵥ v) = star v ⬝ᵥ v := by
+    rw [← Matrix.star_dotProduct_star, star_star]
+  have hstarμ : star μ * (star v ⬝ᵥ v) = μ * (star v ⬝ᵥ v) := by
+    have := hμs
+    rw [StarMul.star_mul, hsstar] at this
+    simpa [mul_comm] using this
+  have hμeq : star μ = μ := by
+    have hsub : (star μ - μ) * (star v ⬝ᵥ v) = 0 := by
+      rw [sub_mul, hstarμ, sub_self]
+    exact sub_eq_zero.mp ((mul_eq_zero.mp hsub).resolve_right hs)
+  exact Complex.conj_eq_iff_im.mp hμeq
 
 /-- Enunciado objetivo de la Hipótesis de Riemann (conjetura, no demostrada).
 
