@@ -23,6 +23,7 @@
 import Mathlib.Data.Real.Basic
 import Mathlib.Data.Real.Sqrt
 import Mathlib.Data.Real.Irrational
+import Mathlib.Data.Real.Pi.Bounds
 import Mathlib.Data.Complex.Basic
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Topology.Basic
@@ -205,13 +206,236 @@ noncomputable def f₀ : ℝ := c / (2 * Real.pi * R_Ψ_theory)
 /-- Forma aproximada usando la fórmula simplificada -/
 noncomputable def f₀_approx : ℝ := «√2» * f_ref
 
+/-- Cota inferior de π, en forma racional. -/
+lemma pi_lo : (3141592 / 1000000 : ℝ) < Real.pi := by
+  have h := Real.pi_gt_3141592
+  have : (3.141592 : ℝ) = 3141592 / 1000000 := by norm_num
+  rwa [this] at h
+
+/-- Cota superior de π, en forma racional. -/
+lemma pi_hi : Real.pi < (3141593 / 1000000 : ℝ) := by
+  have h := Real.pi_lt_3141593
+  have : (3.141593 : ℝ) = 3141593 / 1000000 := by norm_num
+  rwa [this] at h
+
+lemma tenth_lo : (112128 / 100000 : ℝ) < Real.pi ^ ((1 : ℝ) / 10) := by
+  have hpow : (112128 / 100000 : ℝ) ^ 10 < Real.pi := by
+    have hnum : (112128 / 100000 : ℝ) ^ 10 < 3141592 / 1000000 := by norm_num
+    exact lt_trans hnum pi_lo
+  have ha : (0 : ℝ) ≤ 112128 / 100000 := by norm_num
+  have hroot : (112128 / 100000 : ℝ) =
+      ((112128 / 100000 : ℝ) ^ 10) ^ ((10 : ℝ)⁻¹) := by
+    have := Real.pow_nat_rpow_nat_inv ha (by decide : (10 : ℕ) ≠ 0)
+    convert this.symm
+  rw [hroot]
+  have hpos : (0 : ℝ) ≤ (112128 / 100000 : ℝ) ^ 10 := by positivity
+  have := Real.rpow_lt_rpow hpos hpow (by norm_num : (0 : ℝ) < (10 : ℝ)⁻¹)
+  simpa using this
+
+lemma tenth_hi : Real.pi ^ ((1 : ℝ) / 10) < (112129 / 100000 : ℝ) := by
+  have hpow : Real.pi < (112129 / 100000 : ℝ) ^ 10 := by
+    have hnum : (3141593 / 1000000 : ℝ) < (112129 / 100000 : ℝ) ^ 10 := by norm_num
+    exact lt_trans pi_hi hnum
+  have hb : (0 : ℝ) ≤ 112129 / 100000 := by norm_num
+  have hroot : (112129 / 100000 : ℝ) =
+      ((112129 / 100000 : ℝ) ^ 10) ^ ((10 : ℝ)⁻¹) := by
+    have := Real.pow_nat_rpow_nat_inv hb (by decide : (10 : ℕ) ≠ 0)
+    convert this.symm
+  rw [hroot]
+  have hpos : (0 : ℝ) ≤ Real.pi := le_of_lt Real.pi_pos
+  have := Real.rpow_lt_rpow hpos hpow (by norm_num : (0 : ℝ) < (10 : ℝ)⁻¹)
+  simpa using this
+
+lemma pi81_lo : (3141592 / 1000000 : ℝ) ^ 81 < Real.pi ^ 81 :=
+  pow_lt_pow_of_lt_left pi_lo (by norm_num) (by norm_num)
+
+lemma pi81_hi : Real.pi ^ 81 < (3141593 / 1000000 : ℝ) ^ 81 :=
+  pow_lt_pow_of_lt_left pi_hi (le_of_lt Real.pi_pos) (by norm_num)
+
+lemma rpow_split :
+    Real.pi ^ (811 / 10 : ℝ) = Real.pi ^ 81 * Real.pi ^ ((1 : ℝ) / 10) := by
+  have h : (811 / 10 : ℝ) = (81 : ℝ) + (1 / 10 : ℝ) := by norm_num
+  rw [h, Real.rpow_add Real.pi_pos]
+  norm_cast
+
+lemma pow_lo :
+    ((3141592 / 1000000 : ℝ) ^ 81) * (112128 / 100000) < Real.pi ^ (811 / 10 : ℝ) := by
+  rw [rpow_split]
+  have h1 : ((3141592 / 1000000 : ℝ) ^ 81) * (112128 / 100000) <
+      (Real.pi ^ 81) * (112128 / 100000) :=
+    mul_lt_mul_of_pos_right pi81_lo (by norm_num)
+  have hπ81 : (0 : ℝ) < Real.pi ^ 81 := pow_pos Real.pi_pos _
+  have h2 : (Real.pi ^ 81) * (112128 / 100000) <
+      (Real.pi ^ 81) * (Real.pi ^ ((1 : ℝ) / 10)) :=
+    mul_lt_mul_of_pos_left tenth_lo hπ81
+  exact lt_trans h1 h2
+
+lemma pow_hi :
+    Real.pi ^ (811 / 10 : ℝ) <
+      ((3141593 / 1000000 : ℝ) ^ 81) * (112129 / 100000) := by
+  rw [rpow_split]
+  have hπ81 : (0 : ℝ) < Real.pi ^ 81 := pow_pos Real.pi_pos _
+  have h1 : (Real.pi ^ 81) * (Real.pi ^ ((1 : ℝ) / 10)) <
+      (Real.pi ^ 81) * (112129 / 100000) :=
+    mul_lt_mul_of_pos_left tenth_hi hπ81
+  have hhi_pos : (0 : ℝ) < 112129 / 100000 := by norm_num
+  have h2 : (Real.pi ^ 81) * (112129 / 100000) <
+      ((3141593 / 1000000 : ℝ) ^ 81) * (112129 / 100000) :=
+    mul_lt_mul_of_pos_right pi81_hi hhi_pos
+  exact lt_trans h1 h2
+
+lemma n_reported_eq : n_reported = 811 / 10 := by
+  unfold n_reported
+  norm_num
+
+lemma ell_eq : ℓ_P = 1616255 / 10 ^ 41 := by
+  unfold ℓ_P
+  norm_num
+
+lemma den_lo :
+    2 * (3141592 / 1000000 : ℝ) *
+        (((3141592 / 1000000 : ℝ) ^ 81) * (112128 / 100000)) *
+        (1616255 / 10 ^ 41) <
+      2 * Real.pi * (Real.pi ^ (811 / 10 : ℝ) * (1616255 / 10 ^ 41)) := by
+  have hp : (0 : ℝ) < 1616255 / 10 ^ 41 := by norm_num
+  have h2pi : 2 * (3141592 / 1000000 : ℝ) < 2 * Real.pi :=
+    mul_lt_mul_of_pos_left pi_lo (by norm_num)
+  have hprod :
+      2 * (3141592 / 1000000 : ℝ) *
+          (((3141592 / 1000000 : ℝ) ^ 81) * (112128 / 100000)) <
+        2 * Real.pi * Real.pi ^ (811 / 10 : ℝ) :=
+    mul_lt_mul h2pi (le_of_lt pow_lo) (by positivity)
+      (le_of_lt (mul_pos (by norm_num) Real.pi_pos))
+  have := mul_lt_mul_of_pos_right hprod hp
+  convert this using 1 <;> ring
+
+lemma den_hi :
+    2 * Real.pi * (Real.pi ^ (811 / 10 : ℝ) * (1616255 / 10 ^ 41)) <
+      2 * (3141593 / 1000000 : ℝ) *
+        (((3141593 / 1000000 : ℝ) ^ 81) * (112129 / 100000)) *
+        (1616255 / 10 ^ 41) := by
+  have hp : (0 : ℝ) < 1616255 / 10 ^ 41 := by norm_num
+  have h2pi : 2 * Real.pi < 2 * (3141593 / 1000000 : ℝ) :=
+    mul_lt_mul_of_pos_left pi_hi (by norm_num)
+  have hprod :
+      2 * Real.pi * Real.pi ^ (811 / 10 : ℝ) <
+        2 * (3141593 / 1000000 : ℝ) *
+          (((3141593 / 1000000 : ℝ) ^ 81) * (112129 / 100000)) :=
+    mul_lt_mul h2pi (le_of_lt pow_hi) (Real.rpow_pos_of_pos Real.pi_pos _) (by positivity)
+  have := mul_lt_mul_of_pos_right hprod hp
+  convert this using 1 <;> ring
+
+lemma f0_interval :
+    (141667 / 1000 : ℝ) < f₀ ∧ f₀ < (141673 / 1000 : ℝ) := by
+  unfold f₀ c R_Ψ_theory
+  rw [n_reported_eq, ell_eq]
+  have hden_pos :
+      (0 : ℝ) < 2 * Real.pi * (Real.pi ^ (811 / 10 : ℝ) * (1616255 / 10 ^ 41)) := by
+    have : (0 : ℝ) < Real.pi ^ (811 / 10 : ℝ) := Real.rpow_pos_of_pos Real.pi_pos _
+    positivity
+  have hlo_pos :
+      (0 : ℝ) <
+        2 * (3141592 / 1000000 : ℝ) *
+          (((3141592 / 1000000 : ℝ) ^ 81) * (112128 / 100000)) *
+          (1616255 / 10 ^ 41) := by
+    positivity
+  constructor
+  · have hnum :
+        (141667 / 1000 : ℝ) <
+          (299792458 : ℝ) /
+            (2 * (3141593 / 1000000 : ℝ) *
+              (((3141593 / 1000000 : ℝ) ^ 81) * (112129 / 100000)) *
+              (1616255 / 10 ^ 41)) := by
+      norm_num
+    have hdiv :
+        (299792458 : ℝ) /
+            (2 * (3141593 / 1000000 : ℝ) *
+              (((3141593 / 1000000 : ℝ) ^ 81) * (112129 / 100000)) *
+              (1616255 / 10 ^ 41)) <
+          (299792458 : ℝ) /
+            (2 * Real.pi * (Real.pi ^ (811 / 10 : ℝ) * (1616255 / 10 ^ 41))) :=
+      div_lt_div_of_lt_left (by norm_num) hden_pos den_hi
+    exact lt_trans hnum hdiv
+  · have hdiv :
+        (299792458 : ℝ) /
+            (2 * Real.pi * (Real.pi ^ (811 / 10 : ℝ) * (1616255 / 10 ^ 41))) <
+          (299792458 : ℝ) /
+            (2 * (3141592 / 1000000 : ℝ) *
+              (((3141592 / 1000000 : ℝ) ^ 81) * (112128 / 100000)) *
+              (1616255 / 10 ^ 41)) :=
+      div_lt_div_of_lt_left (by norm_num) hlo_pos den_lo
+    have hnum :
+        (299792458 : ℝ) /
+            (2 * (3141592 / 1000000 : ℝ) *
+              (((3141592 / 1000000 : ℝ) ^ 81) * (112128 / 100000)) *
+              (1616255 / 10 ^ 41)) <
+          (141673 / 1000 : ℝ) := by
+      norm_num
+    exact lt_trans hdiv hnum
+
+lemma R_interval :
+    (336700 : ℝ) < R_Ψ_theory ∧ R_Ψ_theory < (336800 : ℝ) := by
+  unfold R_Ψ_theory
+  rw [n_reported_eq, ell_eq]
+  have hp : (0 : ℝ) < 1616255 / 10 ^ 41 := by norm_num
+  constructor
+  · have hlo :
+        ((3141592 / 1000000 : ℝ) ^ 81) * (112128 / 100000) * (1616255 / 10 ^ 41) <
+          Real.pi ^ (811 / 10 : ℝ) * (1616255 / 10 ^ 41) :=
+      mul_lt_mul_of_pos_right pow_lo hp
+    have hnum :
+        (336700 : ℝ) <
+          ((3141592 / 1000000 : ℝ) ^ 81) * (112128 / 100000) * (1616255 / 10 ^ 41) := by
+      norm_num
+    exact lt_trans hnum hlo
+  · have hhi :
+        Real.pi ^ (811 / 10 : ℝ) * (1616255 / 10 ^ 41) <
+          ((3141593 / 1000000 : ℝ) ^ 81) * (112129 / 100000) * (1616255 / 10 ^ 41) :=
+      mul_lt_mul_of_pos_right pow_hi hp
+    have hnum :
+        ((3141593 / 1000000 : ℝ) ^ 81) * (112129 / 100000) * (1616255 / 10 ^ 41) <
+          (336800 : ℝ) := by
+      norm_num
+    exact lt_trans hhi hnum
+
+lemma sqrt2_tight : (1414213 / 1000000 : ℝ) < «√2» ∧ «√2» < (1414214 / 1000000 : ℝ) := by
+  unfold «√2»
+  constructor
+  · exact (Real.lt_sqrt (by norm_num)).2 (by norm_num)
+  · exact (Real.sqrt_lt (by norm_num) (by norm_num)).2 (by norm_num)
+
+lemma f0_approx_interval :
+    (141678 / 1000 : ℝ) < f₀_approx ∧ f₀_approx < (141679 / 1000 : ℝ) := by
+  unfold f₀_approx f_ref
+  have hs := sqrt2_tight
+  have hf : (0 : ℝ) < 55100 / 550 := by norm_num
+  constructor
+  · have h1 : (1414213 / 1000000 : ℝ) * (55100 / 550) < «√2» * (55100 / 550) :=
+      mul_lt_mul_of_pos_right hs.1 hf
+    have hnum : (141678 / 1000 : ℝ) < (1414213 / 1000000 : ℝ) * (55100 / 550) := by
+      norm_num
+    exact lt_trans hnum h1
+  · have h1 : «√2» * (55100 / 550) < (1414214 / 1000000 : ℝ) * (55100 / 550) :=
+      mul_lt_mul_of_pos_right hs.2 hf
+    have hnum : (1414214 / 1000000 : ℝ) * (55100 / 550) < (141679 / 1000 : ℝ) := by
+      norm_num
+    exact lt_trans h1 hnum
+
 /-- Teorema principal: valor numérico de f₀ -/
 theorem f0_value : abs (f₀ - 141.7001) < 0.1 := by
-  sorry  -- Verificación numérica con n = 81.0998
+  have h := f0_interval
+  have ht : (141.7001 : ℝ) = 1417001 / 10000 := by norm_num
+  have hb : (0.1 : ℝ) = 1 / 10 := by norm_num
+  rw [ht, hb, abs_sub_lt_iff]
+  constructor <;> linarith
 
 /-- La forma aproximada está cerca del valor exacto -/
 theorem f0_approx_close : abs (f₀_approx - f₀) < 0.1 := by
-  sorry  -- |141.68 - 141.70| < 0.1
+  have hf := f0_interval
+  have ha := f0_approx_interval
+  have hb : (0.1 : ℝ) = 1 / 10 := by norm_num
+  rw [hb, abs_sub_lt_iff]
+  constructor <;> linarith
 
 /-!
 ## Significado Físico de los Componentes
@@ -293,7 +517,9 @@ theorem R_psi_consistency : abs (R_Ψ_theory - R_Ψ_from_f0) < 1 := by
   simp
 
 theorem R_psi_value : abs (R_Ψ_theory - 336700) < 1000 := by
-  sorry  -- Verificación numérica: R_Ψ ≈ 337 km
+  have h := R_interval
+  rw [abs_sub_lt_iff]
+  constructor <;> linarith
 
 /-!
 ## Relaciones con Longitud de Planck

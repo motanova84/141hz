@@ -5,6 +5,7 @@ Copyright (c) 2025 José Manuel Mota Burruezo. All rights reserved.
 import F0Derivation.Basic
 import Mathlib.Data.Real.GoldenRatio
 import Mathlib.Data.Real.Irrational
+import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Tactic
 import Mathlib.Topology.Basic
 
@@ -120,17 +121,181 @@ theorem binet_formula : ∀ n : ℕ,
   rw [fib_eq_nat_fib, hφ, hψ']
   exact Real.coe_fib_eq n
 
+lemma phi_eq_golden : φ = goldenRatio := by
+  unfold φ goldenRatio
+  rfl
+
+lemma one_sub_phi_eq_conj : 1 - φ = goldenConj := by
+  unfold φ goldenConj
+  ring
+
+lemma abs_goldenConj_lt_one : |goldenConj| < 1 := by
+  have hneg : goldenConj < 0 := goldConj_neg
+  have hlo : -1 < goldenConj := neg_one_lt_goldConj
+  rw [abs_of_neg hneg]
+  linarith
+
+lemma tendsto_goldenConj_pow :
+    Filter.Tendsto (fun n : ℕ => goldenConj ^ n) Filter.atTop (nhds 0) :=
+  (tendsto_pow_atTop_nhds_0_iff).2 abs_goldenConj_lt_one
+
 /-- Ratio of consecutive Fibonacci numbers approaches φ -/
 theorem fib_ratio_limit :
     Filter.Tendsto (fun n => (fib (n + 1) : ℝ) / fib n)
                     Filter.atTop (nhds φ) := by
-  -- Leave the limit for a later pass: the algebraic Binet identity is proved above.
-  sorry
+  have hφ := phi_eq_golden
+  have hψ := one_sub_phi_eq_conj
+  have hbinet : ∀ n, (fib n : ℝ) = (goldenRatio ^ n - goldenConj ^ n) / Real.sqrt 5 := by
+    intro n
+    rw [fib_eq_nat_fib]
+    exact Real.coe_fib_eq n
+  have hsqrt : Real.sqrt 5 ≠ 0 := by
+    have : (0 : ℝ) < Real.sqrt 5 := Real.sqrt_pos.mpr (by norm_num)
+    exact this.ne'
+  -- For n ≥ 1 the Binet denominator is positive, so the ratio is the quotient of the two Binet terms.
+  have hratio : ∀ n ≥ 1,
+      (fib (n + 1) : ℝ) / fib n =
+        (goldenRatio ^ (n + 1) - goldenConj ^ (n + 1)) /
+          (goldenRatio ^ n - goldenConj ^ n) := by
+    intro n hn
+    rw [hbinet (n + 1), hbinet n]
+    exact div_div_div_cancel_right _ hsqrt
+  have hquot :
+      Filter.Tendsto
+        (fun n : ℕ =>
+          (goldenRatio ^ (n + 1) - goldenConj ^ (n + 1)) /
+            (goldenRatio ^ n - goldenConj ^ n))
+        Filter.atTop (nhds goldenRatio) := by
+    have hnum :
+        Filter.Tendsto
+          (fun n : ℕ => goldenRatio - goldenConj * (goldenConj / goldenRatio) ^ n)
+          Filter.atTop (nhds (goldenRatio - goldenConj * 0)) := by
+      have hr : |goldenConj / goldenRatio| < 1 := by
+        have hφpos : 0 < goldenRatio := gold_pos
+        rw [abs_div, abs_of_pos hφpos]
+        have : |goldenConj| < goldenRatio :=
+          lt_trans abs_goldenConj_lt_one one_lt_gold
+        exact (div_lt_one hφpos).2 this
+      have hpow : Filter.Tendsto (fun n : ℕ => (goldenConj / goldenRatio) ^ n)
+          Filter.atTop (nhds 0) :=
+        (tendsto_pow_atTop_nhds_0_iff).2 hr
+      exact tendsto_const_nhds.sub (tendsto_const_nhds.mul hpow)
+    have hden :
+        Filter.Tendsto
+          (fun n : ℕ => (1 : ℝ) - (goldenConj / goldenRatio) ^ n)
+          Filter.atTop (nhds (1 - 0)) := by
+      have hr : |goldenConj / goldenRatio| < 1 := by
+        have hφpos : 0 < goldenRatio := gold_pos
+        rw [abs_div, abs_of_pos hφpos]
+        have : |goldenConj| < goldenRatio :=
+          lt_trans abs_goldenConj_lt_one one_lt_gold
+        exact (div_lt_one hφpos).2 this
+      have hpow : Filter.Tendsto (fun n : ℕ => (goldenConj / goldenRatio) ^ n)
+          Filter.atTop (nhds 0) :=
+        (tendsto_pow_atTop_nhds_0_iff).2 hr
+      exact tendsto_const_nhds.sub hpow
+    have hdiv := Filter.Tendsto.div hnum hden (by norm_num)
+    have hsimp :
+        (fun n : ℕ =>
+          (goldenRatio - goldenConj * (goldenConj / goldenRatio) ^ n) /
+            (1 - (goldenConj / goldenRatio) ^ n)) =ᶠ[Filter.atTop]
+        (fun n : ℕ =>
+          (goldenRatio ^ (n + 1) - goldenConj ^ (n + 1)) /
+            (goldenRatio ^ n - goldenConj ^ n)) := by
+      refine Filter.eventually_atTop.2 ⟨1, ?_⟩
+      intro n hn
+      have hφ0 : goldenRatio ≠ 0 := gold_ne_zero
+      have hpow : goldenRatio ^ n ≠ 0 := pow_ne_zero _ hφ0
+      have hden_ne : goldenRatio ^ n - goldenConj ^ n ≠ 0 := by
+        have hfib : (Nat.fib n : ℝ) ≠ 0 := by
+          have : 0 < Nat.fib n := Nat.fib_pos.mpr hn
+          exact_mod_cast this.ne'
+        have hb := Real.coe_fib_eq n
+        intro hzero
+        apply hfib
+        rw [hb, hzero]
+        simp
+      have hsmall : (1 : ℝ) - (goldenConj / goldenRatio) ^ n ≠ 0 := by
+        intro h
+        apply hden_ne
+        have : goldenConj ^ n = goldenRatio ^ n := by
+          have hpow' : (goldenConj / goldenRatio) ^ n = 1 := by linarith
+          rw [div_pow] at hpow'
+          exact (div_eq_one_iff_eq hpow).1 hpow'
+        linarith
+      have hnum_eq :
+          goldenRatio ^ (n + 1) - goldenConj ^ (n + 1) =
+            goldenRatio ^ n * (goldenRatio - goldenConj * (goldenConj / goldenRatio) ^ n) := by
+        rw [pow_succ, pow_succ, div_pow]
+        field_simp [hφ0]
+        ring
+      have hden_eq :
+          goldenRatio ^ n - goldenConj ^ n =
+            goldenRatio ^ n * (1 - (goldenConj / goldenRatio) ^ n) := by
+        rw [div_pow]
+        field_simp [hφ0]
+        ring
+      change
+        (goldenRatio - goldenConj * (goldenConj / goldenRatio) ^ n) /
+            (1 - (goldenConj / goldenRatio) ^ n) =
+          (goldenRatio ^ (n + 1) - goldenConj ^ (n + 1)) /
+            (goldenRatio ^ n - goldenConj ^ n)
+      apply (div_eq_div_iff hsmall hden_ne).2
+      rw [hnum_eq, hden_eq]
+      ring
+    have htarget : (goldenRatio - goldenConj * 0) / (1 - 0) = goldenRatio := by ring
+    have hlim := hdiv
+    rw [htarget] at hlim
+    exact hlim.congr' hsimp
+  have heq :
+      (fun n => (fib (n + 1) : ℝ) / fib n) =ᶠ[Filter.atTop]
+        (fun n : ℕ =>
+          (goldenRatio ^ (n + 1) - goldenConj ^ (n + 1)) /
+            (goldenRatio ^ n - goldenConj ^ n)) := by
+    refine Filter.eventually_atTop.2 ⟨1, ?_⟩
+    intro n hn
+    exact hratio n hn
+  have : Filter.Tendsto (fun n => (fib (n + 1) : ℝ) / fib n)
+      Filter.atTop (nhds goldenRatio) :=
+    hquot.congr' heq.symm
+  simpa [hφ] using this
 
 /-- Binet asymptotic form: the Fibonacci error is controlled by (1/φ)^n. -/
-theorem binet_formula_asymptotic (n : ℕ) (hn : n > 0) :
+theorem binet_formula_asymptotic (n : ℕ) (_hn : n > 0) :
     ∃ ε > 0, |((fib n : ℝ) - φ ^ n / Real.sqrt 5)| < ε * (1/φ) ^ n := by
-  -- The exact Binet identity is proved above; the strict ε-bound is left open.
-  sorry
+  refine ⟨1, by norm_num, ?_⟩
+  have hbinet := binet_formula n
+  have hψ : 1 - φ = goldenConj := one_sub_phi_eq_conj
+  have hφ : φ = goldenRatio := phi_eq_golden
+  have hsqrt_pos : (0 : ℝ) < Real.sqrt 5 := Real.sqrt_pos.mpr (by norm_num)
+  have habs : |goldenConj| = 1 / φ := by
+    have hneg : goldenConj < 0 := goldConj_neg
+    rw [abs_of_neg hneg, hφ]
+    have hinv : goldenRatio⁻¹ = -goldenConj := inv_gold
+    rw [← hinv]
+    ring
+  have hdiff :
+      (fib n : ℝ) - φ ^ n / Real.sqrt 5 = - goldenConj ^ n / Real.sqrt 5 := by
+    rw [hbinet, hφ]
+    have hconj : 1 - goldenRatio = goldenConj := by
+      rw [← hφ]
+      exact hψ
+    rw [hconj]
+    ring
+  rw [hdiff, abs_div, abs_neg, abs_pow, habs, abs_of_pos hsqrt_pos]
+  have hpos : (0 : ℝ) < (1 / φ) ^ n := by
+    have : (0 : ℝ) < 1 / φ := by
+      have : (0 : ℝ) < φ := by
+        unfold φ
+        positivity
+      exact div_pos (by norm_num) this
+    exact pow_pos this _
+  have hsqrt_gt : (1 : ℝ) < Real.sqrt 5 := by
+    have : (1 : ℝ) < 5 := by norm_num
+    exact (Real.lt_sqrt (by norm_num)).2 (by norm_num)
+  have : (1 / φ) ^ n / Real.sqrt 5 < (1 / φ) ^ n := by
+    rw [div_lt_iff hsqrt_pos]
+    nlinarith
+  simpa using this
 
 end F0Derivation
