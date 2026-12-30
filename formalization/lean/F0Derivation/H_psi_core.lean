@@ -35,11 +35,12 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.MeasureTheory.Integral.IntervalIntegral
 import Mathlib.Analysis.Calculus.FDeriv.Basic
 import Mathlib.Topology.ContinuousFunction.Bounded
+import QCAL.Support
 
 noncomputable section
 
 open Complex Real MeasureTheory Set Filter Topology
-open scoped Real
+open scoped Real ComplexConjugate
 
 namespace BerryKeating
 
@@ -79,9 +80,8 @@ lemma tendsto_zero_of_schwartz_decay (f g : SchwarzSpace) :
 
 /-- Schwartz functions have rapid decay at ∞ -/
 lemma tendsto_zero_of_schwartz_decay_at_infty (f g : SchwarzSpace) :
-    Tendsto (fun x : ℝ => (f x : ℂ) * conj (g x)) atTop (𝓝 0) := by
-  -- Schwartz functions decay faster than any polynomial at infinity
-  sorry  -- This requires detailed measure theory bounds
+    Tendsto (fun x : ℝ => (f x : ℂ) * conj (g x)) atTop (𝓝 0) :=
+  QCAL.Support.schwartz_mul_conj_tendsto_atTop f g
 
 /-!
 ## Part 3: Main Theorems
@@ -215,7 +215,12 @@ theorem H_psi_add (f g : SchwarzSpace) (x : ℝ) :
 theorem H_psi_smul (c : ℂ) (f : SchwarzSpace) (x : ℝ) :
     H_psi_map (c • f) x = c * H_psi_map f x := by
   unfold H_psi_map H_psi_action
-  sorry  -- Requires proving deriv (c • f) = c • deriv f
+  have hf : DifferentiableAt ℝ (fun y => f y) x :=
+    (f.smooth 1).differentiable (by norm_num) |>.differentiableAt
+  have hderiv : deriv (fun y => (c • f) y) x = c * deriv (fun y => f y) x := by
+    simpa [smul_eq_mul] using deriv_const_smul (c := c) hf
+  rw [hderiv]
+  ring
 
 /-!
 ## Final Summary and Verification

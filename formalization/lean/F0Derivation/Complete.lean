@@ -83,7 +83,51 @@ theorem f0_approx_sqrt2_times_fref :
   -- So: 141.65 < √2 × f_ref < 141.77
   -- And: |141.7001 - (√2 × f_ref)| < max(141.7001 - 141.65, 141.77 - 141.7001)
   --                                   < max(0.05, 0.07) = 0.07 < 0.1 ✓
-  sorry -- Interval arithmetic proof
+  have hs := h_sqrt2
+  have hf := h_fref
+  have hprod_lo : (1414 / 1000 : ℝ) * (10018 / 100) < sqrt2 * f_ref := by
+    have hs1 : (1414 / 1000 : ℝ) < sqrt2 := by
+      have : (1.414 : ℝ) = 1414 / 1000 := by norm_num
+      linarith [hs.1]
+    have h1 : (1414 / 1000 : ℝ) * (10018 / 100) < sqrt2 * (10018 / 100) :=
+      mul_lt_mul_of_pos_right hs1 (by norm_num)
+    have hflo : (10018 / 100 : ℝ) < f_ref := by
+      have : (100.18 : ℝ) = 10018 / 100 := by norm_num
+      linarith [hf.1]
+    have h2 : sqrt2 * (10018 / 100) < sqrt2 * f_ref :=
+      mul_lt_mul_of_pos_left hflo (lt_trans (by norm_num) hs.1)
+    exact lt_trans h1 h2
+  have hprod_hi : sqrt2 * f_ref < (1415 / 1000 : ℝ) * (10019 / 100) := by
+    have hfhi : f_ref < (10019 / 100 : ℝ) := by
+      have : (100.19 : ℝ) = 10019 / 100 := by norm_num
+      linarith [hf.2]
+    have hspos : (0 : ℝ) < sqrt2 := lt_trans (by norm_num) hs.1
+    have h1 : sqrt2 * f_ref < sqrt2 * (10019 / 100) :=
+      mul_lt_mul_of_pos_left hfhi hspos
+    have hs2 : sqrt2 < (1415 / 1000 : ℝ) := by
+      have : (1.415 : ℝ) = 1415 / 1000 := by norm_num
+      linarith [hs.2]
+    have h2 : sqrt2 * (10019 / 100) < (1415 / 1000 : ℝ) * (10019 / 100) :=
+      mul_lt_mul_of_pos_right hs2 (by norm_num)
+    exact lt_trans h1 h2
+  have ht : (141.7001 : ℝ) = 1417001 / 10000 := by norm_num
+  have hb : (0.1 : ℝ) = 1 / 10 := by norm_num
+  rw [ht, hb, abs_sub_lt_iff]
+  have hsqrt : sqrt2 = Real.sqrt 2 := rfl
+  have hfref : f_ref = ((55100 / 550 : ℚ) : ℝ) := rfl
+  constructor
+  · have hlo : (14165452 / 100000 : ℝ) < Real.sqrt 2 * ((55100 / 550 : ℚ) : ℝ) := by
+      have : (1414 / 1000 : ℝ) * (10018 / 100) = 14165452 / 100000 := by norm_num
+      rw [← hsqrt, ← hfref]
+      linarith [hprod_lo]
+    have : (1417001 / 10000 : ℝ) - 1 / 10 < 14165452 / 100000 := by norm_num
+    linarith
+  · have hhi : Real.sqrt 2 * ((55100 / 550 : ℚ) : ℝ) < (14176885 / 100000 : ℝ) := by
+      have : (1415 / 1000 : ℝ) * (10019 / 100) = 14176885 / 100000 := by norm_num
+      rw [← hsqrt, ← hfref]
+      linarith [hprod_hi]
+    have : (14176885 / 100000 : ℝ) < 1417001 / 10000 + 1 / 10 := by norm_num
+    linarith
 
 /-- f₀ is approximately √2 × f_ref within computational precision -/
 theorem f0_is_sqrt2_times_fref :
@@ -108,15 +152,56 @@ noncomputable def scale_factor : ℝ := f_ref / (abs_ζ_prime_half * φ_cubed)
 
 /-- Valor numérico del factor de escala -/
 theorem scale_factor_value : (16.19 : ℝ) < scale_factor ∧ scale_factor < (16.20 : ℝ) := by
-  unfold scale_factor f_ref abs_ζ_prime_half φ_cubed φ ζ_prime_half f_reference
-  -- f_ref = 55100/550 ≈ 100.1818...
-  -- abs_ζ_prime_half = 1.4603545088
-  -- φ³ ≈ 4.2360679775
-  -- Product = 1.4603545088 × 4.2360679775 ≈ 6.185396
-  -- scale_factor = 100.1818... / 6.185396 ≈ 16.1952
+  unfold scale_factor
+  have hφ := phi_cubed_approx
+  have hz : (0 : ℝ) < abs_ζ_prime_half := by unfold abs_ζ_prime_half; norm_num
+  have hf := f_ref_bounds
+  have hφ1 : (4236 / 1000 : ℝ) < φ_cubed := by
+    have : (4.236 : ℝ) = 4236 / 1000 := by norm_num
+    linarith [hφ.1]
+  have hφ2 : φ_cubed < (4237 / 1000 : ℝ) := by
+    have : (4.237 : ℝ) = 4237 / 1000 := by norm_num
+    linarith [hφ.2]
+  have hden_lo : abs_ζ_prime_half * (4236 / 1000 : ℝ) < abs_ζ_prime_half * φ_cubed :=
+    mul_lt_mul_of_pos_left hφ1 hz
+  have hden_hi : abs_ζ_prime_half * φ_cubed < abs_ζ_prime_half * (4237 / 1000 : ℝ) :=
+    mul_lt_mul_of_pos_left hφ2 hz
+  have hden_pos : (0 : ℝ) < abs_ζ_prime_half * φ_cubed :=
+    mul_pos hz (lt_trans (by norm_num) hφ1)
+  have hfpos : (0 : ℝ) < f_ref := f_ref_pos
+  have hlo : (1619 / 100 : ℝ) < f_ref / (abs_ζ_prime_half * φ_cubed) := by
+    have h1 : f_ref / (abs_ζ_prime_half * (4237 / 1000 : ℝ)) <
+        f_ref / (abs_ζ_prime_half * φ_cubed) :=
+      div_lt_div_of_lt_left hfpos hden_pos hden_hi
+    have h2 : (1619 / 100 : ℝ) < (10018 / 100) / (abs_ζ_prime_half * (4237 / 1000 : ℝ)) := by
+      unfold abs_ζ_prime_half; norm_num
+    have hflo : (10018 / 100 : ℝ) < f_ref := by
+      have : (100.18 : ℝ) = 10018 / 100 := by norm_num
+      linarith [hf.1]
+    have h3 : (10018 / 100 : ℝ) / (abs_ζ_prime_half * (4237 / 1000 : ℝ)) <
+        f_ref / (abs_ζ_prime_half * (4237 / 1000 : ℝ)) :=
+      div_lt_div_of_lt (by unfold abs_ζ_prime_half; norm_num) hflo
+    exact lt_trans h2 (lt_trans h3 h1)
+  have hhi : f_ref / (abs_ζ_prime_half * φ_cubed) < (1620 / 100 : ℝ) := by
+    have hdenlo_pos : (0 : ℝ) < abs_ζ_prime_half * (4236 / 1000 : ℝ) := by
+      unfold abs_ζ_prime_half; norm_num
+    have h1 : f_ref / (abs_ζ_prime_half * φ_cubed) <
+        f_ref / (abs_ζ_prime_half * (4236 / 1000 : ℝ)) :=
+      div_lt_div_of_lt_left hfpos hdenlo_pos hden_lo
+    have hfhi : f_ref < (10019 / 100 : ℝ) := by
+      have : (100.19 : ℝ) = 10019 / 100 := by norm_num
+      linarith [hf.2]
+    have h2 : f_ref / (abs_ζ_prime_half * (4236 / 1000 : ℝ)) <
+        (10019 / 100 : ℝ) / (abs_ζ_prime_half * (4236 / 1000 : ℝ)) :=
+      div_lt_div_of_lt hdenlo_pos hfhi
+    have h3 : (10019 / 100 : ℝ) / (abs_ζ_prime_half * (4236 / 1000 : ℝ)) < (1620 / 100 : ℝ) := by
+      unfold abs_ζ_prime_half; norm_num
+    exact lt_trans h1 (lt_trans h2 h3)
+  have h1619 : (16.19 : ℝ) = 1619 / 100 := by norm_num
+  have h1620 : (16.20 : ℝ) = 1620 / 100 := by norm_num
   constructor
-  · sorry -- Numerical: 16.19 < 16.1952
-  · sorry -- Numerical: 16.1952 < 16.20
+  · rwa [h1619]
+  · rwa [h1620]
 
 /-- f_ref está relacionado con |ζ'(1/2)| × φ³ vía factor k -/
 theorem fref_from_zeta_phi :
