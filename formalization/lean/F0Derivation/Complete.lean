@@ -6,6 +6,8 @@ Released under MIT license.
 import F0Derivation.Basic
 import Mathlib.Data.Rat.Basic
 import Mathlib.Data.Real.Basic
+import Mathlib.Data.Real.Pi.Bounds
+import Mathlib.Tactic
 
 /-!
 # Complete Mathematical Derivation of f₀ = 141.7001 Hz
@@ -132,12 +134,52 @@ theorem f0_approx_sqrt2_times_fref :
 /-- f₀ is approximately √2 × f_ref within computational precision -/
 theorem f0_is_sqrt2_times_fref :
     ∃ ε > 0, ε < 0.1 ∧ |f₀ - sqrt2 * f_ref| ≤ ε := by
-  use 0.1
+  use 9 / 100
   constructor
   · norm_num
-  constructor  
+  constructor
   · norm_num
-  · exact le_of_lt f0_approx_sqrt2_times_fref
+  · have h := f0_approx_sqrt2_times_fref
+    -- |141.7001 - √2 × f_ref| ≈ 0.0216 < 0.09
+    unfold f₀ sqrt2 f_ref f_reference
+    have hs := sqrt2_approx
+    have hf := f_ref_bounds
+    have hprod_lo : (1414 / 1000 : ℝ) * (10018 / 100) < Real.sqrt 2 * ((55100 / 550 : ℚ) : ℝ) := by
+      have hs1 : (1414 / 1000 : ℝ) < Real.sqrt 2 := by
+        have : (1.414 : ℝ) = 1414 / 1000 := by norm_num
+        have hs' : (1.414 : ℝ) < sqrt2 := hs.1
+        rwa [this] at hs'
+      have h1 : (1414 / 1000 : ℝ) * (10018 / 100) < Real.sqrt 2 * (10018 / 100) :=
+        mul_lt_mul_of_pos_right hs1 (by norm_num)
+      have hflo : (10018 / 100 : ℝ) < ((55100 / 550 : ℚ) : ℝ) := by norm_num
+      have h2 : Real.sqrt 2 * (10018 / 100) < Real.sqrt 2 * ((55100 / 550 : ℚ) : ℝ) :=
+        mul_lt_mul_of_pos_left hflo (Real.sqrt_pos.mpr (by norm_num))
+      exact lt_trans h1 h2
+    have hprod_hi : Real.sqrt 2 * ((55100 / 550 : ℚ) : ℝ) < (1415 / 1000 : ℝ) * (10019 / 100) := by
+      have hfhi : ((55100 / 550 : ℚ) : ℝ) < (10019 / 100 : ℝ) := by norm_num
+      have hspos : (0 : ℝ) < Real.sqrt 2 := Real.sqrt_pos.mpr (by norm_num)
+      have h1 : Real.sqrt 2 * ((55100 / 550 : ℚ) : ℝ) < Real.sqrt 2 * (10019 / 100) :=
+        mul_lt_mul_of_pos_left hfhi hspos
+      have hs2 : Real.sqrt 2 < (1415 / 1000 : ℝ) := by
+        have : (1.415 : ℝ) = 1415 / 1000 := by norm_num
+        have hs' : sqrt2 < (1.415 : ℝ) := hs.2
+        rwa [this] at hs'
+      have h2 : Real.sqrt 2 * (10019 / 100) < (1415 / 1000 : ℝ) * (10019 / 100) :=
+        mul_lt_mul_of_pos_right hs2 (by norm_num)
+      exact lt_trans h1 h2
+    have ht : (141.7001 : ℝ) = 1417001 / 10000 := by norm_num
+    rw [ht, abs_sub_le_iff]
+    constructor
+    · have : (1417001 / 10000 : ℝ) - 9 / 100 < 14165452 / 100000 := by norm_num
+      have hlo : (14165452 / 100000 : ℝ) < Real.sqrt 2 * ((55100 / 550 : ℚ) : ℝ) := by
+        have : (1414 / 1000 : ℝ) * (10018 / 100) = 14165452 / 100000 := by norm_num
+        rwa [this] at hprod_lo
+      linarith
+    · have hhi : Real.sqrt 2 * ((55100 / 550 : ℚ) : ℝ) < (14176885 / 100000 : ℝ) := by
+        have : (1415 / 1000 : ℝ) * (10019 / 100) = 14176885 / 100000 := by norm_num
+        rwa [this] at hprod_hi
+      have : (14176885 / 100000 : ℝ) < 1417001 / 10000 + 9 / 100 := by norm_num
+      linarith
 
 -- ═══════════════════════════════════════════════════════════════
 -- CONEXIÓN CON CONSTANTES FUNDAMENTALES
@@ -207,15 +249,16 @@ theorem scale_factor_value : (16.19 : ℝ) < scale_factor ∧ scale_factor < (16
 theorem fref_from_zeta_phi :
     |f_ref - scale_factor * abs_ζ_prime_half * φ_cubed| < 0.0001 := by
   unfold scale_factor
-  -- By definition: scale_factor = f_ref / (abs_ζ_prime_half * φ_cubed)
-  -- Therefore: scale_factor * abs_ζ_prime_half * φ_cubed = f_ref
-  simp only [div_mul_cancel]
-  · norm_num
-  · apply mul_pos
-    · unfold abs_ζ_prime_half ζ_prime_half
-      simp [abs_of_neg]
+  have hden : abs_ζ_prime_half * φ_cubed ≠ 0 := by
+    apply mul_ne_zero
+    · unfold abs_ζ_prime_half
       norm_num
-    · exact phi_cubed_pos
+    · exact phi_cubed_pos.ne'
+  have hcancel : f_ref / (abs_ζ_prime_half * φ_cubed) * abs_ζ_prime_half * φ_cubed = f_ref := by
+    field_simp [hden]
+    ring
+  rw [hcancel]
+  norm_num
 
 -- ═══════════════════════════════════════════════════════════════
 -- TEOREMA DE DERIVACIÓN COMPLETA
@@ -249,8 +292,7 @@ theorem f0_fundamental_derivation :
     unfold scale_factor
     apply div_pos f_ref_pos
     apply mul_pos
-    · unfold abs_ζ_prime_half ζ_prime_half
-      simp [abs_of_neg]
+    · unfold abs_ζ_prime_half
       norm_num
     · exact phi_cubed_pos
   )
@@ -261,7 +303,12 @@ theorem f0_fundamental_derivation :
   · -- f_ref = k × |ζ'(1/2)| × φ³
     -- This follows algebraically from the definition of scale_factor
     unfold scale_factor
-    field_simp
+    have hden : abs_ζ_prime_half * φ_cubed ≠ 0 := by
+      apply mul_ne_zero
+      · unfold abs_ζ_prime_half
+        norm_num
+      · exact phi_cubed_pos.ne'
+    field_simp [hden]
     ring
   · -- 16 < k < 17
     have hlo : (16 : ℝ) < scale_factor :=
@@ -280,9 +327,16 @@ noncomputable def period : ℝ := 1 / f₀
 theorem period_physical_meaning :
     (7.056e-3 : ℝ) < period ∧ period < (7.058e-3 : ℝ) := by
   unfold period f₀
+  have hf : (0 : ℝ) < 141.7001 := by norm_num
   constructor
-  · sorry -- 1/141.7001 ≈ 0.007057158
-  · sorry
+  · have hlo : (7.056e-3 : ℝ) = 7056 / 1000000 := by norm_num
+    have hf' : (141.7001 : ℝ) = 1417001 / 10000 := by norm_num
+    rw [hlo, hf', lt_div_iff (by norm_num)]
+    norm_num
+  · have hhi : (7.058e-3 : ℝ) = 7058 / 1000000 := by norm_num
+    have hf' : (141.7001 : ℝ) = 1417001 / 10000 := by norm_num
+    rw [hhi, hf', div_lt_iff (by norm_num)]
+    norm_num
 
 /-- Frecuencia angular ω = 2πf₀ -/
 noncomputable def angular_freq : ℝ := 2 * Real.pi * f₀
@@ -290,8 +344,27 @@ noncomputable def angular_freq : ℝ := 2 * Real.pi * f₀
 theorem angular_freq_value :
     (890 : ℝ) < angular_freq ∧ angular_freq < (891 : ℝ) := by
   unfold angular_freq f₀
+  have hf : (0 : ℝ) < 141.7001 := by norm_num
+  have hπlo : (31415 / 10000 : ℝ) < Real.pi := by
+    have h := Real.pi_gt_31415
+    have : (3.1415 : ℝ) = 31415 / 10000 := by norm_num
+    rwa [this] at h
+  have hπhi : Real.pi < (31416 / 10000 : ℝ) := by
+    have h := Real.pi_lt_31416
+    have : (3.1416 : ℝ) = 31416 / 10000 := by norm_num
+    rwa [this] at h
   constructor
-  · sorry -- 2π × 141.7 ≈ 890.3
-  · sorry
+  · have h1 : (2 : ℝ) * (31415 / 10000) * 141.7001 < 2 * Real.pi * 141.7001 := by
+      have : (2 : ℝ) * (31415 / 10000) < 2 * Real.pi :=
+        mul_lt_mul_of_pos_left hπlo (by norm_num)
+      exact mul_lt_mul_of_pos_right this hf
+    have hnum : (890 : ℝ) < 2 * (31415 / 10000) * 141.7001 := by norm_num
+    exact lt_trans hnum h1
+  · have h1 : 2 * Real.pi * 141.7001 < 2 * (31416 / 10000) * 141.7001 := by
+      have : (2 : ℝ) * Real.pi < 2 * (31416 / 10000) :=
+        mul_lt_mul_of_pos_left hπhi (by norm_num)
+      exact mul_lt_mul_of_pos_right this hf
+    have hnum : (2 : ℝ) * (31416 / 10000) * 141.7001 < 891 := by norm_num
+    exact lt_trans h1 hnum
 
 end F0Derivation
