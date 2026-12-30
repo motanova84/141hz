@@ -54,3 +54,7 @@ lean_lib RiemannAdelic where
 
 lean_lib QCALPiTheorem where
   roots := #[`QCALPiTheorem]
+
+lean_exe f0derivation where
+  root := `Main
+  supportInterpreter := true

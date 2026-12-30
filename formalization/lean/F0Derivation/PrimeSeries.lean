@@ -38,7 +38,7 @@ namespace F0Derivation
 open Complex Real Nat
 
 /-- The n-th prime number (from mathlib) -/
-def nth_prime (n : ℕ) : ℕ := Nat.nth Nat.Prime n
+noncomputable def nth_prime (n : ℕ) : ℕ := Nat.nth Nat.Prime n
 
 /-- Phase θ_n = 2π·log(p_n)/φ for the n-th prime -/
 noncomputable def prime_phase (n : ℕ) : ℝ :=
