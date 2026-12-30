@@ -1,4 +1,7 @@
 /-
+Copyright (c) 2025 José Manuel Mota Burruezo. All rights reserved.
+José Manuel Mota Burruezo · QCAL · ICQ (Instituto Conciencia Cuántica)
+
   QCAL/Support.lean
 
   Infraestructura auxiliar para cerrar enunciados de categoría C

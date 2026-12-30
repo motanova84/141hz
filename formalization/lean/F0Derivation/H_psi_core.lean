@@ -1,4 +1,7 @@
 /-
+Copyright (c) 2025 José Manuel Mota Burruezo. All rights reserved.
+José Manuel Mota Burruezo · QCAL · ICQ (Instituto Conciencia Cuántica)
+
   H_psi_core.lean - COMPLETE BERRY-KEATING OPERATOR FORMALIZATION
   ------------------------------------------------------
   Formal construction of the Berry-Keating operator H_Ψ

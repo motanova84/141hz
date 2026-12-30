@@ -424,16 +424,16 @@ end F0Derivation
 /-!
 ## Referencias
 
-[1] Candelas et al. (1991). "A pair of Calabi-Yau manifolds as an exactly
+[1] Candelas et al. (1991). "A pair of Calabi-Yau manifolds as an exactly 
     soluble superconformal theory". Nuclear Physics B, 359, 21.
 
-[2] Montgomery, H. (1973). "The pair correlation of zeros of the zeta function".
+[2] Montgomery, H. (1973). "The pair correlation of zeros of the zeta function". 
     Proceedings of Symposia in Pure Mathematics, 24, 181-193.
 
-[3] Connes, A. (1999). "Trace formula in noncommutative geometry and the zeros
+[3] Connes, A. (1999). "Trace formula in noncommutative geometry and the zeros 
     of the Riemann zeta function". Selecta Mathematica, 5, 29-106.
 
-[4] LIGO Scientific Collaboration (2016). "Observation of Gravitational Waves
+[4] LIGO Scientific Collaboration (2016). "Observation of Gravitational Waves 
     from a Binary Black Hole Merger". Physical Review Letters, 116, 061102.
 
 ## Publicación

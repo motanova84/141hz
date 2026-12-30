@@ -1,4 +1,7 @@
 /-
+Copyright (c) 2025 José Manuel Mota Burruezo. All rights reserved.
+José Manuel Mota Burruezo · QCAL · ICQ (Instituto Conciencia Cuántica)
+
   OperadorAutoadjuntoH.lean — Formalización Lean 4 del Operador Autoadjunto H
 
   Formalización en Lean 4 de los tres pilares matemáticos del sistema QCAL
